@@ -1,202 +1,106 @@
 <!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bản Đồ Tâm Trí - Premium</title>
-    <style>
-        :root {
-            --glass: rgba(255, 255, 255, 0.1);
-            --glass-border: rgba(255, 255, 255, 0.2);
-            --text-color: #ffffff;
-        }
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiểm tra Công nghệ 11 – Bài 8, 9, 11</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--tx:#1b2333;--mut:#5d6b82;--pri:#1d5fd1;--bd:#d9e0ec;--ok:#157a3d;--warn:#c62828}
+@media(prefers-color-scheme:dark){:root{--bg:#10151f;--card:#1a2232;--tx:#e8edf6;--mut:#9aa8c0;--pri:#6aa3ff;--bd:#2c3850;--ok:#4cc27a;--warn:#ff7b7b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,"Segoe UI",Roboto,sans-serif}
+.w{max-width:760px;margin:0 auto;padding:16px}.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:18px;margin:12px 0}
+h1{font-size:1.3rem;margin:.2em 0}input[type=text],input[type=password],textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;margin:4px 0 12px}
+button{background:var(--pri);color:#fff;border:0;border-radius:8px;padding:10px 18px;font:inherit;cursor:pointer}button.s{background:transparent;color:var(--pri);border:1px solid var(--pri)}
+.bar{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--bd);padding:8px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+#tm{font-size:1.3rem;font-weight:700;font-variant-numeric:tabular-nums}#tm.lo{color:var(--warn)}
+.q{margin:14px 0}.q b{display:block;margin-bottom:6px}.o{display:flex;gap:8px;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;margin:5px 0;cursor:pointer}.o.on{border-color:var(--pri);background:rgba(29,95,209,.12)}
+.big{font-size:3rem;font-weight:800;color:var(--pri)}.mut{color:var(--mut);font-size:.92rem}code{word-break:break-all;display:block;background:var(--bg);padding:8px;border-radius:8px;font-size:.8rem}
+table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid var(--bd);padding:6px 8px;text-align:left}.sc{overflow-x:auto}
+</style></head><body><div class="w" id="app"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" async></script>
+<script>
+/* ====== CẤU HÌNH (giáo viên chỉnh ở đây) ====== */
+const CFG={
+  SHEET_URL:"https://script.google.com/macros/s/AKfycbxS-J31pClOgrVsGgJ93ggaKJ7zoP2SDYMi2Ytn_sgF_rLIFBZ-t14hiuA3qGLMPwfJfA/exec",            // dán link Google Apps Script (xem hướng dẫn) để kết quả tự gửi về Google Sheet
+  TEACHER_PW:"gv2026",     // mật khẩu trang giáo viên: mở link kèm đuôi #giaovien
+  MINUTES:25,
+  PLAN:{8:[7,2,1],9:[7,1,2],11:[6,2,2]}   // số câu [Nhận biết, Thông hiểu, Vận dụng] của từng bài
+};
+const Q=[[8,0,"Bản chất của phương pháp gia công đúc là gì?",["Rót vật liệu lỏng vào khuôn, sau khi nguội và định hình sẽ thu được vật đúc.","Dùng lực cơ học ép phôi kim loại biến dạng dẻo trong khuôn kín.","Cắt bỏ một lớp kim loại trên bề mặt phôi bằng dao cắt chuyên dụng.","Nung nóng bề mặt kim loại rồi ghép nối bằng áp lực cao."],0],[8,0,"Trong các phương pháp đúc sau đây, phương pháp nào phổ biến nhất hiện nay?",["Đúc áp lực.","Đúc trong khuôn cát.","Đúc li tâm.","Đúc trong khuôn mẫu chảy."],1],[8,0,"Theo sơ đồ quá trình đúc gang trong khuôn cát, công đoạn nào được thực hiện ngay trước khi rót vật liệu lỏng vào khuôn?",["Dỡ khuôn và làm sạch sản phẩm.","Làm khuôn và nấu chảy vật liệu.","Gia công cắt gọt tinh bề mặt.","Nhiệt luyện cải thiện cơ tính."],1],[8,0,"Phương pháp đúc nào không được liệt kê trong các phương pháp đúc cơ bản của SGK Công nghệ 11?",["Đúc trong khuôn cát.","Đúc trong khuôn mẫu chảy.","Đúc li tâm.","Đúc bằng tia laser."],3],[8,0,"Ưu điểm nổi bật của phương pháp gia công hàn so với các mối ghép khác là gì?",["Chỉ nối được hai chi tiết cùng loại vật liệu.","Không làm biến dạng nhiệt chi tiết.","Mối hàn có độ kín và độ bền cao, nối được vật liệu có tính chất khác nhau.","Dễ dàng tháo rời các chi tiết sau khi lắp ghép."],2],[8,0,"Nhược điểm thường gặp của chi tiết sau khi gia công hàn là gì?",["Độ bền mối hàn rất thấp.","Không thể tạo kết cấu có hình dạng phức tạp.","Chi tiết dễ bị cong, vênh do biến dạng nhiệt không đều.","Không nối được các chi tiết bằng thép."],2],[8,0,"Trong kĩ thuật hàn, kí hiệu MAG là viết tắt của phương pháp hàn nào?",["Hàn hồ quang kim loại trong môi trường khí hoạt tính.","Hàn hồ quang trong môi trường khí trơ với điện cực không nóng chảy.","Hàn hơi bằng khí axetilen và oxi.","Hàn tiếp xúc bằng dòng điện xoay chiều."],0],[8,0,"Hàn TIG sử dụng loại điện cực và môi trường bảo vệ nào?",["Điện cực nóng chảy trong môi trường khí hoạt tính.","Điện cực không nóng chảy trong môi trường khí bảo vệ.","Điện cực than chì trong môi trường chân không.","Que hàn có thuốc bọc trong không khí."],1],[8,0,"Dụng cụ cắt thông dụng nhất khi gia công lỗ trên máy khoan là gì?",["Dao vai.","Dao phay đĩa.","Mũi khoan ruột gà.","Dao đầu cong."],2],[8,0,"Trên máy khoan đứng, ngoài khoan lỗ trơn hoặc bậc, người ta có thể dùng dụng cụ nào để tạo ren cho lỗ?",["Dao khoét.","Dao doa.","Mũi taro.","Mũi khoan tâm."],2],[8,0,"Thông số chế độ cắt khi khoan bao gồm những đại lượng nào?",["Vận tốc cắt Vc (m/phút) và lượng chạy dao S (mm/vòng).","Tốc độ cắt V (m/phút) và chiều sâu cắt t (mm).","Lượng chạy dao ngang Sng và lượng chạy dao dọc Sd.","Công suất động cơ N và đường kính phôi D."],0],[8,0,"Trên máy khoan đứng, bộ phận nào dùng để điều chỉnh chiều sâu khi khoan bằng tay?",["Động cơ.","Tay quay.","Bàn làm việc.","Chân đế."],1],[8,0,"Gia công tiện được thực hiện nhờ sự phối hợp của hai chuyển động nào?",["Chuyển động quay của dao và chuyển động tịnh tiến của phôi.","Chuyển động quay của phôi và chuyển động tịnh tiến của dao.","Chuyển động tịnh tiến khứ hồi của dao và quay của bàn máy.","Chuyển động quay đồng thời của cả phôi và dao."],1],[8,0,"Trên máy tiện vạn năng, bộ phận chính nào dùng để kẹp và giữ chặt phôi?",["Ụ động.","Bàn gá dao.","Mâm cặp.","Đế máy."],2],[8,0,"Chế độ cắt khi tiện gồm vận tốc cắt Vc và các lượng chạy dao nào?",["Lượng chạy dao ngang Sng, dọc Sd, chéo Sch.","Chiều sâu cắt t và tốc độ quay n.","Lượng chạy dao đứng và lượng chạy dao vòng.","Tốc độ cắt và bước ren."],0],[8,0,"Khi tiện, chuyển động tiến dao chéo (Sch) được tạo thành từ sự kết hợp đồng thời của hai chuyển động nào?",["Tiến dao dọc và quay trục chính.","Tiến dao ngang và tiến dao dọc.","Tiến dao ngang và chuyển động của ụ động.","Quay phôi và tiến dao đứng."],1],[8,0,"Gia công phay được thực hiện bằng sự phối hợp của hai chuyển động nào?",["Chuyển động quay của phôi và tịnh tiến của dao.","Chuyển động quay tròn của dao và chuyển động tịnh tiến của phôi theo ba phương.","Chuyển động tịnh tiến của dao và đứng yên của phôi.","Chuyển động quay tròn của bàn máy và tịnh tiến lên xuống của dao."],1],[8,0,"Chế độ cắt gọt khi phay bao gồm các thông số nào?",["Tốc độ cắt V (m/phút), chiều sâu cắt t (mm) và lượng chạy dao S (m/phút).","Vận tốc cắt Vc (m/phút) và lượng chạy dao S (mm/vòng).","Đường kính dao D và số răng dao Z.","Lượng chạy dao ngang Sng và lượng chạy dao chéo Sch."],0],[8,0,"Bộ phận nào trên máy phay đứng vạn năng dùng để điều chỉnh chiều sâu cắt theo phương thẳng đứng?",["Tay quay bàn trượt ngang.","Tay quay bàn trượt dọc.","Tay quay bàn trượt đứng.","Hộp tốc độ trục chính."],2],[8,0,"Khả năng gia công điển hình của máy phay vạn năng là tạo ra các bề mặt nào?",["Mặt tròn xoay ngoài và ren ngoài.","Mặt phẳng, rãnh chữ nhật, rãnh bán nguyệt, rãnh chữ T.","Các lỗ sâu có đường kính nhỏ.","Các vật đúc có hình dạng rỗng bên trong."],1],[8,1,"Tại sao trong công nghiệp, các chi tiết có kết cấu bên trong rỗng phức tạp (như thân động cơ, vỏ hộp số) thường ưu tiên chế tạo phôi bằng phương pháp đúc?",["Vì đúc cho độ nhẵn bóng bề mặt cao nhất không cần gia công lại.","Vì vật liệu lỏng dễ điền đầy vào lòng khuôn có hình dạng phức tạp mà cắt gọt khó thực hiện.","Vì đúc không sử dụng nhiệt năng nên tiết kiệm chi phí.","Vì vật đúc luôn có độ dẻo dai cao hơn phôi rèn."],1],[8,1,"Trong sơ đồ quá trình đúc gang trong khuôn cát, việc chuẩn bị mẫu và vật liệu làm khuôn có vai trò gì?",["Làm nguội nhanh vật đúc sau khi rót.","Tạo ra lòng khuôn có hình dạng và kích thước tương ứng với vật đúc cần chế tạo.","Tăng nhiệt độ nóng chảy của gang lỏng.","Loại bỏ hoàn toàn hiện tượng rỗ khí trong vật đúc."],1],[8,1,"Vì sao khi hàn các chi tiết thép mỏng hoặc kết cấu dài, người thợ cần bố trí trình tự mối hàn hợp lí?",["Để giảm lượng điện năng tiêu thụ của máy hàn.","Để hạn chế sự tập trung nhiệt cục bộ gây cong, vênh chi tiết.","Để biến đổi thép thành gang tại vùng mối hàn.","Để không cần dùng khí bảo vệ khi hàn."],1],[8,1,"Đối với các sản phẩm cơ khí thông dụng như lan can cầu thang, hàng rào sắt, phương pháp hàn nào thường được sử dụng phổ biến nhất?",["Hàn hồ quang tay (hoặc hàn MAG).","Hàn chùm tia điện tử trong chân không.","Hàn siêu âm.","Hàn ma sát khuấy."],0],[8,1,"Điểm khác biệt cơ bản về điện cực giữa phương pháp hàn MAG và hàn TIG là gì?",["Hàn MAG dùng điện cực không nóng chảy; hàn TIG dùng điện cực nóng chảy.","Hàn MAG dùng điện cực nóng chảy (dây hàn); hàn TIG dùng điện cực không nóng chảy (vonfram).","Cả hai đều dùng que hàn có thuốc bọc.","Hàn MAG không cần khí bảo vệ; hàn TIG cần khí hoạt tính."],1],[8,1,"Khi gia công lỗ trên máy khoan, để nâng cao độ chính xác kích thước và độ bóng bề mặt lỗ sau khi khoan, người ta thực hiện bước tiếp theo bằng dụng cụ nào?",["Dùng mũi khoan lớn hơn để khoan lại.","Dùng dao doa để gia công chính xác lỗ.","Dùng dao phay đĩa để phay rãnh.","Dùng dao tiện ngoài để vát mép."],1],[8,1,"Đặc điểm chuyển động của mũi khoan khi thực hiện gia công lỗ trên máy khoan đứng là gì?",["Mũi khoan chỉ quay tròn, bàn máy nâng phôi lên.","Mũi khoan vừa thực hiện chuyển động quay tròn vừa thực hiện chuyển động tịnh tiến dọc trục.","Mũi khoan đứng yên, phôi quay tròn và tịnh tiến.","Mũi khoan chuyển động tịnh tiến ngang."],1],[8,1,"Nếu muốn mở rộng một lỗ đã có sẵn trên chi tiết bằng máy khoan, ta sử dụng dụng cụ nào sau đây?",["Mũi taro.","Dao khoét.","Dao vai.","Dao đầu cong."],1],[8,1,"Để tiện mặt đầu (khỏa mặt đầu) vuông góc với đường tâm trục của phôi trụ trên máy tiện, dao tiện cần thực hiện chuyển động nào?",["Chạy dao dọc Sd song song với trục phôi.","Chạy dao ngang Sng vuông góc với trục phôi.","Chạy dao chéo Sch hợp với trục phôi góc 45 độ.","Giữ dao đứng yên."],1],[8,1,"Khi cần tiện một bề mặt côn ngoài trên máy tiện vạn năng, cần phối hợp các chuyển động chạy dao như thế nào?",["Chỉ chạy dao dọc Sd.","Chỉ chạy dao ngang Sng.","Phối hợp đồng thời chạy dao dọc Sd và chạy dao ngang Sng tạo thành chạy dao chéo Sch.","Cho phôi dừng quay và dao chạy dọc."],2],[8,1,"Trên máy tiện vạn năng, khi gia công các trục dài và mảnh, bộ phận nào giúp đỡ đầu còn lại của phôi để tránh phôi bị võng hoặc rung động?",["Bàn gá dao.","Đế máy.","Ụ động.","Hộp tốc độ trục chính."],2],[8,1,"So sánh chuyển động chính (cắt gọt) giữa phương pháp Tiện và phương pháp Phay, nhận định nào sau đây là đúng?",["Ở cả tiện và phay, chuyển động quay là chuyển động của dao.","Khi tiện, phôi quay tròn; còn khi phay, dao phay quay tròn.","Khi tiện, dao quay tròn; còn khi phay, phôi quay tròn.","Cả hai phương pháp đều không có chuyển động tịnh tiến."],1],[8,1,"Trên máy phay đứng vạn năng, muốn điều chỉnh chiều rộng và chiều dài đường phay theo phương nằm ngang, người thợ thao tác trên bộ phận nào?",["Tay quay bàn trượt đứng.","Tay quay bàn trượt ngang và tay quay bàn trượt dọc.","Động cơ trục chính.","Ụ động của máy."],1],[8,1,"Phương pháp gia công nào sau đây có khả năng gia công trực tiếp được các mặt cong phức tạp trong không gian 3 chiều?",["Khoan trên máy khoan bàn.","Phay trên máy phay CNC.","Tiện mặt đầu trên máy tiện vạn năng.","Đúc trong khuôn cát."],1],[8,1,"Để chế tạo chiếc bánh răng như Hình 8.1 SGK từ phôi thép ban đầu, cần phối hợp những phương pháp gia công cơ bản nào?",["Chỉ cần đúc là hoàn thành ngay sản phẩm.","Tạo phôi (đúc/rèn), sau đó tiện tạo hình tròn xoay/lỗ và phay (hoặc xọc/bào) tạo răng.","Chỉ cần hàn ghép các răng vào trục.","Chỉ dùng máy khoan đứng để gia công toàn bộ."],1],[8,2,"Một xưởng cơ khí cần tiện một đoạn mặt côn với lượng chạy dao dọc Sd = 0,3 mm/vòng và lượng chạy dao ngang Sng = 0,4 mm/vòng. Giá trị lượng chạy dao chéo Sch là bao nhiêu?",["0,7 mm/vòng.","0,5 mm/vòng.","0,1 mm/vòng.","0,25 mm/vòng."],1],[8,2,"Để chế tạo một chiếc giá sách treo tường bằng thép hộp cho phòng học, quy trình gia công hợp lí nhất nên sử dụng nhóm phương pháp nào?",["Đúc nguyên khối trong khuôn cát rồi tiện bề mặt.","Cắt phôi thép hộp theo kích thước, hàn ghép thành khung, khoan lỗ bắt vít treo tường và sơn bảo vệ.","Phay từ khối thép đặc nguyên khối trên máy phay CNC.","Chỉ dùng phương pháp tiện để gia công các thanh đỡ."],1],[8,2,"Khi cần gia công một chi tiết trục bậc bằng thép có một rãnh then thẳng nằm dọc trên thân trục, người thợ cần đưa phôi qua những máy công cụ nào theo thứ tự hợp lí?",["Máy phay trước để tạo rãnh then, sau đó đưa sang máy tiện để tiện bậc.","Máy tiện để tiện các bậc trục đạt đường kính, sau đó đưa sang máy phay để phay rãnh then.","Máy khoan để tạo bậc trục, sau đó hàn thêm phần then.","Chỉ dùng máy khoan đứng là có thể hoàn thành cả trục bậc và rãnh then."],1],[8,2,"Trong trường hợp cần nối hai tấm kim loại mỏng bằng nhôm hoặc thép không gỉ yêu cầu mối hàn thẩm mĩ cao, ít bắn tóe và không bị oxi hóa, kĩ sư nên chọn phương pháp hàn nào?",["Hàn hồ quang tay bằng que hàn thường.","Hàn TIG trong môi trường khí trơ bảo vệ.","Đúc nối hai tấm kim loại trong khuôn cát.","Khoan lỗ rồi đúc lấp."],1],[8,2,"Một chi tiết vỏ hộp giảm tốc bằng gang có hình dáng bên ngoài và khoang rỗng bên trong phức tạp, trên nắp có các lỗ lắp bu lông M10. Phương án chế tạo phù hợp nhất là gì?",["Tiện từ phôi đặc, sau đó phay khoang rỗng.","Đúc trong khuôn cát tạo phôi vỏ hộp, sau đó phay mặt lắp ghép, khoan và taro ren các lỗ bu lông.","Hàn ghép từ các tấm gang mỏng rồi tiện lỗ.","Rèn tự do tạo khoang rỗng rồi mài phẳng."],1],[9,0,"Lập quy trình công nghệ gia công chi tiết là một phần của quá trình nào?",["Quá trình đóng gói sản phẩm.","Quá trình chế tạo cơ khí sau khi đã có bản vẽ kĩ thuật.","Quá trình kiểm tra phôi đúc.","Quá trình bảo dưỡng máy móc định kì."],1],[9,0,"Mục đích chính của việc lập quy trình công nghệ gia công chi tiết là gì?",["Đảm bảo chất lượng sản phẩm theo bản vẽ với chi phí ít nhất, năng suất cao, hiệu quả kinh tế.","Sử dụng càng nhiều loại máy móc hiện đại càng tốt bất kể chi phí.","Thay thế hoàn toàn bản vẽ kĩ thuật trong xưởng sản xuất.","Chỉ để xác định khối lượng của phôi liệu ban đầu."],0],[9,0,"Theo SGK Công nghệ 11, việc lập quy trình công nghệ gia công chi tiết gồm mấy bước chính?",["2 bước.","3 bước.","4 bước.","5 bước."],1],[9,0,"Bước 1 trong các bước lập quy trình công nghệ gia công chi tiết là gì?",["Chọn phôi và phương pháp chế tạo phôi.","Tìm hiểu chi tiết cần gia công, xác định dạng sản xuất.","Xác định trình tự các bước gia công chi tiết.","Tính toán chế độ cắt và thời gian gia công."],1],[9,0,"Bước 2 trong lập quy trình công nghệ gia công chi tiết là gì?",["Lựa chọn thiết bị và đồ gá.","Chọn phôi và phương pháp chế tạo phôi.","Kiểm tra độ nhám bề mặt chi tiết.","Tìm hiểu chức năng làm việc của chi tiết."],1],[9,0,"Bước 3 trong lập quy trình công nghệ gia công chi tiết là gì?",["Xác định trình tự các bước gia công chi tiết.","Đọc bản vẽ lắp của sản phẩm.","Phân loại vật liệu kim loại và phi kim.","Đóng gói và bảo quản chi tiết."],0],[9,0,"Trong Bước 3 của lập quy trình công nghệ, người kĩ sư cần xác định những yếu tố nào?",["Chỉ cần ghi tên các máy công cụ.","Lựa chọn thiết bị, đồ gá, dụng cụ gia công, lượng dư gia công, chế độ cắt và tính toán thời gian.","Chỉ cần xác định vật liệu chế tạo phôi.","Chỉ cần xác định số lượng sản phẩm đặt hàng."],1],[9,0,"Khi chọn kích thước phôi trụ để gia công một chi tiết trụ bậc bằng phương pháp cắt gọt, yêu cầu cơ bản về kích thước phôi là gì?",["Đường kính và chiều dài phôi phải nhỏ hơn chi tiết.","Đường kính phôi phải lớn hơn đường kính lớn nhất của chi tiết, chiều dài phôi phải lớn hơn chiều dài chi tiết.","Đường kính phôi bằng đúng đường kính nhỏ nhất của chi tiết.","Chiều dài phôi bằng một nửa chiều dài chi tiết."],1],[9,0,"Trong ví dụ lập quy trình công nghệ gia công chi tiết mặt bích (Hình 9.2 SGK), vật liệu chế tạo mặt bích là gì?",["Gang xám.","Hợp kim nhôm.","Thép C45.","Đồng thau."],2],[9,0,"Trong ví dụ gia công chi tiết mặt bích (Hình 9.2 SGK) với số lượng 2 cái, dạng sản xuất được xác định là gì?",["Sản xuất hàng khối.","Sản xuất hàng loạt lớn.","Sản xuất đơn chiếc.","Sản xuất tự động cứng."],2],[9,0,"Theo Bảng 9.1 SGK, quy trình gia công chi tiết mặt bích gồm tổng cộng bao nhiêu bước?",["5 bước.","6 bước.","8 bước.","10 bước."],2],[9,0,"Ở Bước 1 của Bảng 9.1 (gia công mặt bích), người thợ thực hiện nguyên công gì?",["Tiện (khoả) mặt đầu.","Khoan 4 lỗ Ø9.","Vát mép hai đầu trụ.","Tiện trụ Ø50."],0],[9,0,"Ở Bước 2 và Bước 5 của quy trình gia công mặt bích (Bảng 9.1), loại dao tiện nào được sử dụng để tiện trụ và tiện vai bậc?",["Dao đầu cong.","Dao vai.","Mũi khoan ruột gà.","Dao cắt đứt."],1],[9,0,"Trong Bảng 9.1, các bước khỏa mặt đầu và vát mép (Bước 1, 3, 4, 6) sử dụng loại dao tiện nào?",["Dao vai.","Dao đầu cong.","Dao tiện ren.","Mũi khoan bậc."],1],[9,0,"Để gia công 4 lỗ Ø9 trên chi tiết mặt bích (Bước 7, Bảng 9.1), người thợ thực hiện trên máy nào?",["Máy tiện.","Máy phay.","Máy khoan.","Máy bào."],2],[9,0,"Ở Bước 8 của quy trình gia công mặt bích (Bảng 9.1), để khoan lỗ bậc Ø14 sâu 9 mm, cần sử dụng dụng cụ nào?",["Mũi khoan ruột gà thường Ø9.","Mũi khoan bậc.","Dao vai.","Mũi taro."],1],[9,0,"Trong quá trình tiện các bước 1, 2, 3 liên tiếp trên cùng một đầu phôi, cần lưu ý điều gì về gá đặt?",["Tháo phôi ra kiểm tra sau mỗi bước rồi gá lại.","Giữ nguyên máy tiện và gá đặt, đồng thời kẹp chặt phôi để tránh sai số do gá đặt.","Chuyển sang máy khoan để vát mép.","Đổi sang mâm cặp khác ở mỗi bước."],1],[9,0,"Trong ví dụ Hình 9.1 SGK (chi tiết trục bậc đường kính lớn nhất Ø20, dài 30 mm), phôi hình trụ ban đầu có kích thước là bao nhiêu?",["Đường kính 20 mm, dài 30 mm.","Đường kính 25 mm, dài 40 mm.","Đường kính 30 mm, dài 50 mm.","Đường kính 15 mm, dài 30 mm."],1],[9,0,"Trong phần Thực hành (Hình 9.11 SGK), chi tiết chốt được chế tạo từ vật liệu thép C45 có số lượng bao nhiêu cái?",["2 cái.","5 cái.","10 cái.","100 cái."],2],[9,0,"Công việc lập quy trình công nghệ chế tạo sản phẩm, khuôn mẫu cơ khí tại phòng kĩ thuật thường do ai đảm nhận?",["Nhân viên đóng gói.","Kĩ sư công nghệ chế tạo máy.","Thợ sơn công nghiệp.","Nhân viên vận chuyển."],1],[9,1,"Tại sao trước khi chọn phôi và lập thứ tự các bước gia công, người kĩ sư phải thực hiện Bước 1 (tìm hiểu chi tiết và xác định dạng sản xuất)?",["Để biết màu sắc sơn phủ bên ngoài chi tiết.","Vì hình dáng, vật liệu, yêu cầu kĩ thuật và số lượng sản phẩm quyết định phương pháp tạo phôi và mức độ chuyên môn hóa máy móc.","Để bỏ qua bước kiểm tra chất lượng cuối cùng.","Vì dạng sản xuất đơn chiếc bắt buộc phải dùng máy tự động cứng."],1],[9,1,"Vì sao đường kính phôi ban đầu luôn phải chọn lớn hơn đường kính lớn nhất của chi tiết cần gia công cắt gọt?",["Để có phần lượng dư gia công cắt gọt lớp vỏ thô bên ngoài, đảm bảo kích thước và độ nhẵn bề mặt theo bản vẽ.","Để phôi nặng hơn giúp máy tiện chạy chậm lại.","Để tiết kiệm dao cắt khi tiện mặt đầu.","Để không phải thực hiện bước vát mép."],0],[9,1,"Trong quy trình gia công mặt bích (Bảng 9.1), tại sao bước 'Tiện (khoả) mặt đầu' luôn được thực hiện ở bước đầu tiên (Bước 1)?",["Để tạo mặt phẳng chuẩn phẳng, vuông góc với tâm trục làm gốc đo chiều dài cho các bước tiện bậc tiếp theo.","Vì dao đầu cong chỉ cắt được khi phôi chưa tiện trụ.","Để giảm đường kính phôi xuống Ø50 ngay lập tức.","Để tạo sẵn 4 lỗ Ø9 trên mặt đầu."],0],[9,1,"Trong Bảng 9.1, sau khi hoàn thành Bước 1, 2, 3, tại sao ở Bước 4 người thợ phải 'Đảo đầu' phôi?",["Để thay đổi vật liệu phôi từ thép sang gang.","Để gia công phần mặt đầu còn lại và bậc trụ Ø50 phía bên kia của chi tiết mặt bích.","Để làm nguội dao vai sau khi tiện trụ Ø100.","Để khoan 4 lỗ Ø9 trên máy tiện."],1],[9,1,"Việc thực hiện vát mép hai đầu trụ ($1\\times 45^\\circ$ hoặc $C1\\times 45^\\circ$) trong quy trình gia công mặt bích có tác dụng gì?",["Làm tăng khối lượng của chi tiết.","Loại bỏ cạnh sắc gây nguy hiểm khi thao tác, lắp ráp và giúp lắp ghép dễ dàng hơn.","Thay đổi độ cứng của thép C45.","Thay thế cho bước khoan lỗ bậc."],1],[9,1,"Tại sao ở Bước 7 (Bảng 9.1), trước khi khoan 4 lỗ Ø9 trên mặt bích, người thợ cần thực hiện thao tác 'Lấy dấu'?",["Để trang trí cho bề mặt mặt bích đẹp hơn.","Để xác định chính xác tâm vị trí 4 lỗ trên đường tròn Ø75, tránh mũi khoan bị trượt hoặc khoan sai vị trí.","Để làm mềm vật liệu thép C45 trước khi khoan.","Để thay thế hoàn toàn việc dùng mũi khoan bậc."],1],[9,1,"Sự khác biệt giữa Bước 7 (khoan 4 lỗ Ø9) và Bước 8 (khoan lỗ bậc Ø14 sâu 9 mm) trong quy trình gia công mặt bích là gì?",["Bước 7 dùng máy tiện, Bước 8 dùng máy phay.","Bước 7 khoan lỗ suốt Ø9 bằng mũi khoan thường; Bước 8 khoét/khoan mở rộng phần đầu lỗ thành bậc Ø14 sâu 9 mm bằng mũi khoan bậc.","Bước 7 thực hiện sau Bước 8.","Cả hai bước đều dùng dao đầu cong."],1],[9,1,"Trong các bước từ Hình 9.3 đến Hình 9.8 (tiện mặt bích), người thợ đã sử dụng tổng cộng mấy loại dao tiện khác nhau?",["1 loại (chỉ dao đầu cong).","2 loại (dao đầu cong và dao vai).","3 loại (dao đầu cong, dao vai và dao cắt đứt).","4 loại."],1],[9,1,"Ý nghĩa của việc giữ nguyên gá đặt khi thực hiện liên tiếp Bước 1, 2, 3 trên máy tiện là gì?",["Giúp đảm bảo độ đồng tâm và độ vuông góc giữa mặt đầu với mặt trụ Ø100, tránh sai số gá đặt lại.","Giúp máy tiện quay với tốc độ gấp đôi.","Giúp không cần dùng thước cặp kiểm tra.","Giúp giảm độ dài của phôi xuống mức tối thiểu."],0],[9,1,"Khi lập quy trình gia công chi tiết trục bậc đơn giản (như Hình 9.1: Ø20, Ø15, Ø10), thông thường nên tiện bậc có đường kính lớn trước hay đường kính nhỏ trước?",["Tiện bậc nhỏ trước rồi mới tiện bậc lớn.","Tiện khỏa mặt đầu, tiện phần đường kính lớn (Ø20) rồi mới tiện các bậc nhỏ hơn (Ø15, Ø10) để đảm bảo độ cứng vững khi gá kẹp.","Khoan tâm trước rồi mới cắt phôi.","Vát mép trước khi tiện trụ."],1],[9,1,"Nếu dùng một phôi thép Ø22 mm dài 40 mm để gia công chi tiết chốt Hình 9.11 (có đường kính lớn nhất Ø25 mm, dài 40 mm), điều gì sẽ xảy ra?",["Gia công hoàn toàn bình thường.","Không đạt yêu cầu vì đường kính phôi nhỏ hơn Ø25 mm và chiều dài phôi không có lượng dư để khỏa hai mặt đầu.","Chỉ cần tăng tốc độ cắt Vc là đủ kích thước Ø25 mm.","Chi tiết sẽ bền hơn."],1],[9,1,"Trong quy trình công nghệ, việc tính toán hợp lí 'lượng dư gia công' nhằm mục đích gì?",["Lượng dư càng lớn càng tốt để thợ tiện lâu hơn.","Đủ để loại bỏ lớp khuyết tật bề mặt phôi nhưng không quá lớn gây lãng phí vật liệu, thời gian và mòn dao.","Để tăng khối lượng sản phẩm hoàn chỉnh.","Để thay đổi thành phần hóa học của thép."],1],[9,1,"Tại sao cùng một chi tiết mặt bích, nếu sản xuất 2 cái (đơn chiếc) thì dùng máy tiện, máy khoan vạn năng; nhưng nếu sản xuất 10.000 cái (hàng khối) thì quy trình công nghệ phải thay đổi?",["Vì số lượng lớn đòi hỏi dùng máy chuyên dùng, máy CNC hoặc đồ gá chuyên biệt để tăng năng suất và hạ giá thành.","Vì sản xuất hàng khối không cần lập quy trình công nghệ.","Vì sản xuất hàng khối phải làm bằng chất dẻo.","Vì không cần kiểm tra kích thước khi sản xuất hàng loạt."],0],[9,1,"Khi đọc bản vẽ chi tiết mặt bích Hình 9.2 có ghi '4 lỗ Ø9' phân bố trên đường tròn Ø75, thông tin này giúp xác định công việc gì ở Bước 3?",["Chọn máy phay đứng để phay 4 rãnh.","Chọn phương pháp lấy dấu trên đường tròn tâm Ø75 và chọn mũi khoan Ø9 trên máy khoan.","Chọn dao vai để tiện 4 lỗ.","Chọn phương pháp đúc áp lực."],1],[9,1,"Trong quy trình công nghệ gia công chi tiết, yếu tố 'bậc thợ' được xác định trong Bước 3 có ý nghĩa gì?",["Đảm bảo phân công người công nhân có tay nghề phù hợp với độ khó và yêu cầu chính xác của nguyên công.","Để tính khối lượng phôi thép ban đầu.","Để lựa chọn loại dầu bôi trơn cho chi tiết.","Để xác định kích thước vát mép $2\\times 45^\\circ$."],0],[9,2,"Cho chi tiết chốt bậc bằng thép C45 (Hình 9.11 SGK) có đường kính lớn nhất Ø25 mm, đường kính nhỏ Ø20 mm, chiều dài tổng 40 mm. Kích thước phôi thép tròn ban đầu hợp lí nhất để gia công cắt gọt chi tiết này là bao nhiêu?",["Ø25 mm x 40 mm.","Ø28 mm (hoặc Ø30 mm) x 45 mm.","Ø20 mm x 40 mm.","Ø25 mm x 35 mm."],1],[9,2,"Sắp xếp trình tự các bước hợp lí nhất để gia công chi tiết trục bậc Hình 9.1 (Ø20, Ø15, Ø10; vát mép $2\\times 45^\\circ$) từ phôi trụ Ø25 x 40 mm: (1) Tiện trụ Ø15 dài 15 mm và Ø10 dài 5 mm; (2) Khoả mặt đầu; (3) Vát mép $2\\times 45^\\circ$; (4) Tiện trụ Ø20 dài 30 mm; (5) Đảo đầu, khỏa mặt đầu đảm bảo dài 30 mm và vát mép.",["(1) -> (2) -> (3) -> (4) -> (5).","(2) -> (4) -> (1) -> (3) -> (5).","(3) -> (2) -> (1) -> (4) -> (5).","(5) -> (4) -> (1) -> (2) -> (3)."],1],[9,2,"Khi gia công chi tiết chốt Hình 9.11 (Ø25 dài 15 mm, Ø20 dài 25 mm, tổng dài 40 mm) từ phôi trụ Ø30 x 45 mm, sau khi tiện trụ Ø25, để tiện bậc trụ Ø20 dài 25 mm tạo vai vuông góc, người thợ nên chọn máy và dao nào?",["Máy khoan đứng và mũi khoan Ø20.","Máy tiện và dao vai.","Máy phay đứng và dao phay đĩa.","Máy hàn TIG và que hàn thép."],1],[9,2,"Một học sinh lập quy trình gia công mặt bích (Hình 9.2) nhưng lại xếp bước 'Khoan 4 lỗ Ø9' lên trước bước 'Tiện khỏa mặt đầu và tiện trụ Ø100'. Sai sót kĩ thuật của phương án này là gì?",["Mặt đầu chưa phẳng nên lấy dấu và khoan lỗ dễ bị lệch tâm, xiên lỗ và gây va đập gãy mũi khoan khi tiện sau đó.","Không thể kẹp được phôi lên mâm cặp máy tiện nếu đã khoan 4 lỗ.","Mũi khoan Ø9 không khoan được thép C45.","Làm tăng độ bóng bề mặt lỗ vượt mức cần thiết."],0],[9,2,"Một cơ sở cơ khí nhận gia công 10 chi tiết chốt thép C45 theo Hình 9.11. Nếu mỗi bước tiện mặt đầu cắt mất 2 mm lượng dư ở mỗi đầu, để tổng chiều dài chi tiết đạt 40 mm thì chiều dài phôi tối thiểu cần cắt ban đầu là bao nhiêu (chưa kể bề rộng lưỡi cưa cắt phôi)?",["40 mm.","42 mm.","44 mm.","36 mm."],2],[11,0,"Quá trình sản xuất cơ khí là gì?",["Quá trình con người tác động vào vật liệu cơ khí thông qua các công cụ sản xuất để tạo thành các sản phẩm hoàn chỉnh.","Chỉ là quá trình nấu chảy kim loại và rót vào khuôn cát.","Quá trình vận chuyển hàng hóa từ nhà máy ra thị trường.","Quá trình sửa chữa ô tô tại các trạm bảo dưỡng."],0],[11,0,"Theo sơ đồ Hình 11.2 SGK, trình tự đúng các giai đoạn chính của quá trình sản xuất cơ khí từ vật liệu ban đầu là gì?",["Chế tạo phôi -> Gia công tạo hình -> Xử lí và bảo vệ -> Lắp ráp -> Đóng gói.","Gia công tạo hình -> Chế tạo phôi -> Lắp ráp -> Xử lí bề mặt -> Đóng gói.","Lắp ráp -> Chế tạo phôi -> Gia công tạo hình -> Đóng gói -> Xử lí bề mặt.","Xử lí và bảo vệ -> Chế tạo phôi -> Lắp ráp -> Gia công -> Đóng gói."],0],[11,0,"Trong sơ đồ quá trình sản xuất cơ khí (Hình 11.2), sau mỗi giai đoạn (chế tạo phôi, gia công, xử lí bề mặt, lắp ráp) đều có bước trung gian nào?",["Đóng gói.","Kiểm tra.","Nấu chảy lại.","Sơn phủ."],1],[11,0,"Trong quá trình sản xuất cơ khí, những sản phẩm sau khi kiểm tra bị kết luận là 'không đạt và không sửa được' sẽ được xử lí như thế nào?",["Đưa thẳng sang bước đóng gói sản phẩm.","Loại bỏ thành phế phẩm và phế liệu.","Đem đi lắp ráp ngay với các chi tiết khác.","Giữ nguyên để bán với giá thành cao hơn."],1],[11,0,"Thuật ngữ 'Phôi' trong sản xuất cơ khí được hiểu như thế nào?",["Là sản phẩm cuối cùng đã đóng gói hoàn chỉnh.","Là thuật ngữ kĩ thuật có tính chất quy ước chỉ đối tượng đầu vào của một quá trình sản xuất.","Là phần vật liệu thừa bị cắt bỏ trong quá trình tiện.","Là dung dịch dầu bôi trơn dùng trong máy công cụ."],1],[11,0,"Những phương pháp chế tạo phôi phổ biến trong quá trình sản xuất cơ khí là gì?",["Tiện, phay, mài.","Đúc, gia công áp lực, hàn.","Sơn, mạ kim loại, nhiệt luyện.","Đóng gói thủ công và tự động."],1],[11,0,"Để kiểm tra chất lượng bên trong của phôi sau khi chế tạo (như phát hiện rỗ khí, ứng suất dư), người ta kiểm tra những yếu tố nào?",["Chỉ đo chiều dài bằng thước kẻ.","Kiểm tra ngoại quan và kiểm tra chất lượng bên trong (rỗ khí, ứng suất dư...).","Chỉ kiểm tra màu sắc sơn phủ.","Thử nghiệm đóng gói vào thùng chứa."],1],[11,0,"Bản chất của giai đoạn 'Gia công tạo hình sản phẩm' là gì?",["Bao bọc, cố định sản phẩm vào vật chứa.","Sử dụng các phương pháp gia công vật liệu tác động vào phôi để tạo thành chi tiết đáp ứng hình dáng, kích thước, độ nhẵn bóng bề mặt.","Liên kết các chi tiết máy rời rạc thành tổng thể hoàn chỉnh.","Thay đổi cơ tính bên trong bằng cách sơn phủ."],1],[11,0,"Trong giai đoạn gia công tạo hình, thiết bị đo nào thường được sử dụng để kiểm tra kích thước, hình dạng chi tiết?",["Máy đo độ cứng và nhiệt kế.","Panme, thước cặp, đồng hồ đo...","Cân điện tử và kính lúp.","Máy hàn hồ quang."],1],[11,0,"Phương pháp gia công có phoi sử dụng dụng cụ cắt có lưỡi cắt không xác định (các hạt mài) để gia công tinh bề mặt được gọi là gì?",["Gia công tiện.","Gia công phay.","Gia công mài.","Gia công đúc."],2],[11,0,"Các phương pháp gia công áp lực dùng để tạo hình các chi tiết không quá phức tạp gồm những kĩ thuật nào?",["Tiện, phay, bào, khoan.","Rèn, dập nóng, dập nguội, cán, kéo...","Hàn TIG, hàn MAG, hàn hồ quang tay.","Nhiệt luyện tôi, ram, ủ."],1],[11,0,"Biện pháp xử lí cơ tính cho chi tiết bằng phương pháp xử lí nhiệt bao gồm những kĩ thuật nào?",["Sơn, mạ kim loại, anod.","Tôi, ram, ủ...","Thấm carbon, thấm cyanide.","Đúc, rèn, cán."],1],[11,0,"Xử lí cơ tính bề mặt chi tiết bằng phương pháp hoá học bao gồm kĩ thuật nào sau đây?",["Sơn tĩnh điện.","Thấm carbon, thấm cyanide.","Rèn tự do.","Phay mặt phẳng."],1],[11,0,"Các phương pháp xử lí bảo vệ bề mặt phổ biến hiện nay trong cơ khí là gì?",["Tôi, ram, ủ.","Sơn, mạ kim loại...","Khoan, doa, taro.","Lắp lẫn hoàn toàn."],1],[11,0,"Để kiểm tra chất lượng chi tiết sau giai đoạn xử lí cơ tính và bảo vệ bề mặt, người ta thường dùng thiết bị nào?",["Thước dây và ê ke.","Máy đo độ cứng, máy đo nhám bề mặt...","Mũi khoan ruột gà.","Khuôn cát."],1],[11,0,"Giai đoạn 'Lắp ráp sản phẩm' có bản chất là gì?",["Nấu chảy kim loại tạo phôi mới.","Liên kết các chi tiết máy đã gia công xong lại với nhau để tạo thành sản phẩm hoàn chỉnh.","Phủ lớp sơn chống gỉ lên chi tiết.","Cắt gọt bớt lượng dư kim loại."],1],[11,0,"Ba phương pháp lắp ráp sản phẩm cơ khí được giới thiệu trong Bài 11 SGK là gì?",["Lắp lỏng, lắp chặt, lắp trung gian.","Lắp lẫn hoàn toàn, lắp chọn, lắp sửa.","Lắp thủ công, lắp bán tự động, lắp robot.","Lắp hàn, lắp đinh tán, lắp ren."],1],[11,0,"Phương pháp lắp ráp nào mà khi lấy bất kì chi tiết nào đem lắp vào vị trí của nó đều đảm bảo yêu cầu thiết kế mà không cần sửa chữa hay điều chỉnh?",["Phương pháp lắp chọn.","Phương pháp lắp sửa.","Phương pháp lắp lẫn hoàn toàn.","Phương pháp lắp nguội."],2],[11,0,"Giai đoạn cuối cùng trong sơ đồ quá trình sản xuất cơ khí (Hình 11.2 SGK) là gì?",["Xử lí cơ tính chi tiết.","Lắp ráp sản phẩm.","Đóng gói sản phẩm.","Chế tạo phôi."],2],[11,0,"Hai phương pháp đóng gói sản phẩm cơ khí thường gặp là gì?",["Đóng gói nóng và đóng gói nguội.","Đóng gói thủ công và đóng gói tự động.","Đóng gói khô và đóng gói ướt.","Đóng gói đơn chiếc và đóng gói chọn."],1],[11,1,"Tại sao nói tên gọi 'phôi' và 'sản phẩm' có tính chất tương đối?",["Vì phôi luôn có kích thước nhỏ hơn sản phẩm.","Vì một đối tượng có thể là sản phẩm của quá trình sản xuất này (ví dụ nhà máy đúc/cán thép) nhưng lại là phôi đầu vào của quá trình sản xuất khác (xưởng gia công cắt gọt).","Vì mọi sản phẩm cơ khí đều không cần chế tạo phôi.","Vì phôi chỉ dùng một lần rồi bỏ đi."],1],[11,1,"Việc lựa chọn loại phôi nào cho phù hợp với quá trình sản xuất cơ khí phụ thuộc vào những yếu tố nào?",["Chỉ phụ thuộc vào sở thích của công nhân.","Quy mô sản xuất (khối, loạt, đơn chiếc), đặc điểm sản phẩm (phức tạp, đơn giản) và điều kiện làm việc của chi tiết.","Chỉ phụ thuộc vào màu sắc của vật liệu.","Phụ thuộc vào phương pháp đóng gói thủ công hay tự động."],1],[11,1,"Trong sơ đồ Hình 11.2, nếu sản phẩm ở khâu kiểm tra sau gia công tạo hình 'Chưa đạt' nhưng vẫn có thể khắc phục được, quá trình sẽ xử lí như thế nào?",["Loại bỏ ngay làm phế liệu.","Quay trở lại công đoạn gia công tạo hình để sửa chữa, gia công lại.","Đưa thẳng sang khâu đóng gói sản phẩm.","Đem đi nấu chảy lại thành phôi mới."],1],[11,1,"Tại sao phương pháp gia công mài thường được dùng để gia công tinh các bề mặt đã được tạo hình trước đó (bằng tiện, phay)?",["Vì các lưỡi cắt rất nhỏ của hạt mài cắt bỏ lớp vật liệu cực mỏng giúp đạt độ chính xác kích thước và độ nhẵn bóng bề mặt rất cao.","Vì máy mài có thể cắt đứt nhanh phôi thép lớn thay cho máy cưa.","Vì đá mài có lưỡi cắt xác định giống hệt dao tiện.","Vì gia công mài là phương pháp gia công không phoi."],0],[11,1,"Quá trình xử lí cơ tính (tôi, ram, ủ, thấm carbon) có tác dụng gì khác với quá trình xử lí bảo vệ bề mặt (sơn, mạ)?",["Xử lí cơ tính nhằm thay đổi độ cứng, độ bền, ứng suất của chi tiết; còn sơn/mạ chủ yếu bảo vệ bề mặt chống ăn mòn, gỉ sét và tăng thẩm mĩ.","Xử lí cơ tính làm tăng kích thước phôi lên gấp đôi; còn sơn/mạ làm nhỏ chi tiết đi.","Cả hai đều chỉ làm thay đổi màu sắc bên ngoài chi tiết.","Xử lí cơ tính chỉ áp dụng cho nhựa; còn sơn/mạ chỉ áp dụng cho gang."],0],[11,1,"Tại sao vỏ ô tô và cột điện thép (Hình 11.6 SGK) cần phải thực hiện công đoạn xử lí và bảo vệ bề mặt bằng phương pháp sơn?",["Để tăng khối lượng cho vỏ ô tô và cột điện.","Để chống ăn mòn, chống gỉ sét do tác động của môi trường (mưa, nắng, oxi hóa) và tăng tính thẩm mĩ.","Để thay đổi kích thước lắp ghép của các chi tiết bên trong.","Để thay thế hoàn toàn giai đoạn gia công cắt gọt."],1],[11,1,"Quá trình gia công tạo hình chi tiết có ảnh hưởng trực tiếp như thế nào đến giai đoạn lắp ráp sản phẩm?",["Không có mối liên hệ nào giữa gia công và lắp ráp.","Gia công các chi tiết càng chính xác thì việc lắp ráp càng nhanh, dễ dàng và ít phải sửa chữa.","Gia công càng thô thì lắp ráp càng chính xác.","Gia công chính xác làm tăng thời gian sửa chữa khi lắp ráp."],1],[11,1,"Ưu điểm vượt trội của phương pháp lắp lẫn hoàn toàn là gì?",["Phù hợp với mọi chi tiết có độ chính xác chế tạo cực thấp.","Đơn giản, năng suất cao, không đòi hỏi trình độ công nhân cao và rất thuận tiện cho tự động hóa lắp ráp.","Cho phép thợ tự do mài dũa lại kích thước từng chi tiết khi lắp.","Chỉ áp dụng cho sản xuất đơn chiếc."],1],[11,1,"Trong trường hợp các chi tiết gia công có sai số kích thước khá lớn nhưng yêu cầu mối lắp phải thật chính xác, không muốn tốn chi phí gia công quá cao, người ta áp dụng phương pháp lắp nào?",["Lắp lẫn hoàn toàn.","Lắp chọn (đo đạc, phân loại thành nhóm để lắp).","Đóng gói tự động.","Nhiệt luyện toàn phần."],1],[11,1,"Khi lắp ráp sản phẩm trong chế tạo thử (mẫu đơn chiếc) hoặc sửa chữa máy móc cũ, phương pháp lắp ráp nào thường được áp dụng?",["Lắp lẫn hoàn toàn.","Lắp sửa (sửa chữa kích thước chi tiết để đảm bảo mối lắp).","Lắp ráp tự động bằng robot.","Đóng gói bằng tay."],1],[11,1,"Bu lông và đai ốc tiêu chuẩn được sản xuất hàng loạt lớn ngoài thị trường thường áp dụng phương pháp lắp ráp nào?",["Lắp lẫn hoàn toàn.","Lắp chọn.","Lắp sửa.","Lắp nóng."],0],[11,1,"Việc đóng gói sản phẩm cơ khí phải đáp ứng những yêu cầu cơ bản nào?",["Chỉ cần đẹp mắt, không cần bảo vệ sản phẩm.","Bảo vệ sản phẩm khỏi tác động môi trường/vận chuyển, thuận tiện cho vận chuyển và không ảnh hưởng đến chất lượng sản phẩm.","Phải sử dụng hoàn toàn bằng robot công nghiệp cho mọi sản phẩm.","Làm thay đổi cơ tính bề mặt của sản phẩm."],1],[11,1,"Hình 11.1 SGK minh họa 5 công đoạn: (a) lắp ráp, (b) kiểm tra, (c) chế tạo phôi đúc, (d) gia công phay, (e) đóng gói. Thứ tự sắp xếp đúng theo quá trình sản xuất cơ khí là gì?",["(a) -> (b) -> (c) -> (d) -> (e).","(c) -> (d) -> (b) -> (a) -> (e).","(d) -> (c) -> (a) -> (b) -> (e).","(c) -> (a) -> (d) -> (e) -> (b)."],1],[11,1,"Tại sao trong sản xuất quy mô lớn (sản xuất hàng khối), khâu đóng gói thường sử dụng máy tự động và robot công nghiệp thay vì đóng gói thủ công?",["Để tăng năng suất, đảm bảo đồng đều, giảm sức lao động và kịp tiến độ xuất xưởng của dây chuyền.","Vì đóng gói bằng tay làm gỉ sét sản phẩm ngay lập tức.","Vì máy tự động không cần điện năng.","Vì robot có thể thay thế hoàn toàn khâu chế tạo phôi."],0],[11,1,"Trong gia công tạo hình (Hình 11.5 SGK), từ phôi thép tấm phẳng (c) để tạo thành chiếc chậu rửa bát bằng inox (g), phương pháp gia công áp lực nào đã được sử dụng?",["Tiện trụ ngoài.","Dập vuốt (dập nguội/dập áp lực).","Đúc li tâm.","Hàn hồ quang tay."],1],[11,2,"Một nhà máy sản xuất hàng triệu chiếc vòng bi tiêu chuẩn mỗi năm. Để lắp ghép bi cầu vào vòng trong và vòng ngoài đạt khe hở chuẩn xác với chi phí gia công kinh tế nhất, nhà máy nên áp dụng phương pháp lắp ráp nào?",["Lắp sửa thủ công từng vòng bi.","Lắp chọn (đo phân nhóm bi cầu và rãnh vòng theo kích thước thực tế rồi lắp theo nhóm tương ứng).","Hàn cố định bi cầu vào vòng ngoài.","Đúc liền bi cầu và vòng trong thành một khối."],1],[11,2,"Một phân xưởng sản xuất bánh răng hộp số ô tô bằng thép cần bề mặt răng có độ cứng rất cao để chống mài mòn, trong khi lõi bánh răng vẫn giữ được độ dẻo dai chịu va đập. Trong giai đoạn xử lí cơ tính, kĩ sư nên chọn công nghệ nào?",["Sơn tĩnh điện toàn bộ bánh răng.","Thấm carbon và nhiệt luyện tôi bề mặt răng.","Đóng gói trong thùng gỗ chống ẩm.","Đem đi mài thô lại bề mặt răng."],1],[11,2,"Khi thiết kế quy trình sản xuất 1 chiếc trục thép nối khớp trong một xưởng sửa chữa máy nông nghiệp (thay thế chi tiết bị gãy hỏng trên máy cũ đã mòn ổ đỡ), phương pháp lắp ráp phù hợp nhất khi lắp trục mới vào ổ máy cũ là gì?",["Lắp lẫn hoàn toàn.","Lắp sửa (tiện/mài sửa kích thước cổ trục theo kích thước thực tế của ổ máy cũ).","Đóng gói tự động.","Đúc khuôn mẫu chảy."],1],[11,2,"Một lô hàng trục khuỷu động cơ sau khi gia công tinh đạt độ bóng cao chuẩn bị xuất khẩu bằng đường biển (môi trường hơi ẩm mặn). Ở giai đoạn xử lí bảo vệ và đóng gói cần chú ý biện pháp nào?",["Để trần không bôi dầu và xếp trực tiếp lên sàn tàu.","Bôi lớp dầu/mỡ bảo quản chống gỉ, bọc giấy/màng chống ẩm và cố định chắc chắn trong thùng gỗ kín.","Nung nóng đỏ trục khuỷu trước khi cho vào thùng.","Chỉ cần dán nhãn giấy lên thân trục."],1],[11,2,"Trong quy trình sản xuất chiếc kìm nguội tại nhà máy cơ khí, hãy xác định đúng trình tự các giai đoạn tương ứng với sơ đồ Hình 11.2: (1) Đóng gói vào vỉ nhựa/hộp; (2) Dập nóng tạo phôi hai má kìm; (3) Nhiệt luyện tôi lưỡi cắt và mạ/sơn bảo vệ tay cầm; (4) Gia công cắt gọt, mài lưỡi cắt, khoan lỗ chốt; (5) Lắp ghép hai má kìm bằng chốt tán.",["(2) -> (4) -> (3) -> (5) -> (1).","(2) -> (3) -> (4) -> (5) -> (1).","(4) -> (2) -> (5) -> (3) -> (1).","(2) -> (5) -> (4) -> (3) -> (1)."],0]];
+const LV=["Nhận biết","Thông hiểu","Vận dụng"],K="cn11_state",TK="cn11_teacher",L="ABCD";
+const $=document.getElementById("app");
+const sg=(k)=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const ss=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+function h(t,a,...c){const e=document.createElement(t);for(const k in a||{}){if(k=="class")e.className=a[k];else if(k.startsWith("on"))e[k]=a[k];else e.setAttribute(k,a[k])}c.flat().forEach(x=>e.append(x));return e}
+function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function put(...n){$.replaceChildren(...n)}
+function hash(s){let x=7;for(const ch of s+"cn11-salt")x=(x*31+ch.charCodeAt(0))>>>0;return x.toString(36)}
+function enc(r){const j=JSON.stringify(r);return "CN11-"+btoa(unescape(encodeURIComponent(j)))+"."+hash(j)}
+function dec(c){try{c=c.trim();const m=c.match(/^CN11-([^.]+)\.(\w+)$/);if(!m)return null;const j=decodeURIComponent(escape(atob(m[1])));return hash(j)==m[2]?JSON.parse(j):null}catch(e){return null}}
+const mmss=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
 
-        body, html {
-            margin: 0; padding: 0; height: 100%;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background: linear-gradient(-45deg, #0f2027, #203a43, #2c5364);
-            background-size: 400% 400%;
-            animation: gradientBG 15s ease infinite;
-            overflow: hidden;
-            color: var(--text-color);
-        }
+/* ====== HỌC SINH ====== */
+function login(){
+  const n=h("input",{type:"text",placeholder:"Ví dụ: Nguyễn Văn An"}),c=h("input",{type:"text",placeholder:"Ví dụ: 11A3"}),er=h("div",{class:"mut",style:"color:var(--warn)"});
+  put(h("div",{class:"card"},h("h1",{},"Bài kiểm tra Công nghệ 11"),h("div",{class:"mut"},"Bài 8, 9, 11 · 30 câu trắc nghiệm · "+CFG.MINUTES+" phút"),
+    h("p",{},"Họ và tên"),n,h("p",{},"Lớp"),c,er,
+    h("button",{onclick:()=>{if(n.value.trim().length<3){er.textContent="Vui lòng nhập đầy đủ họ và tên.";return}
+      start(n.value.trim(),c.value.trim())}},"Bắt đầu làm bài"),
+    h("p",{class:"mut"},"Khi bấm bắt đầu, đồng hồ "+CFG.MINUTES+" phút chạy ngay và không dừng lại. Hết giờ bài tự động nộp.")))
+}
+function build(){const out=[];for(const b of [8,9,11]){let g=[];CFG.PLAN[b].forEach((cnt,lv)=>{const pool=Q.map((q,i)=>i).filter(i=>Q[i][0]==b&&Q[i][1]==lv);g=g.concat(shuf(pool).slice(0,cnt))});shuf(g).forEach(i=>out.push({i,o:shuf([0,1,2,3])}))}return out}
+function start(name,cls){const s={name,cls,start:Date.now(),end:Date.now()+CFG.MINUTES*60000,ex:build(),ans:{},done:null};ss(K,s);exam(s)}
+let tick;
+function exam(s){
+  const tm=h("span",{id:"tm"},""),cnt=h("span",{class:"mut"},"");
+  const upd=()=>{cnt.textContent="Đã làm "+Object.keys(s.ans).length+"/"+s.ex.length};
+  const list=s.ex.map((e,n)=>{const q=Q[e.i];const box=h("div",{class:"q card"},h("b",{},"Câu "+(n+1)+". "+q[2]));
+    e.o.forEach((oi,k)=>{const r=h("input",{type:"radio",name:"q"+n});const row=h("label",{class:"o"+(s.ans[n]===oi?" on":"")},r,h("span",{},L[k]+". "+q[3][oi]));
+      r.checked=s.ans[n]===oi;r.onchange=()=>{s.ans[n]=oi;ss(K,s);box.querySelectorAll(".o").forEach(x=>x.classList.remove("on"));row.classList.add("on");upd()};box.append(row)});return box});
+  put(h("div",{class:"bar"},h("div",{},h("div",{},s.name+(s.cls?" · "+s.cls:"")),cnt),tm,h("button",{onclick:()=>{const m=s.ex.length-Object.keys(s.ans).length;if(confirm(m?"Còn "+m+" câu chưa trả lời. Vẫn nộp bài?":"Nộp bài ngay?"))submit(s,"manual")}},"Nộp bài")),h("div",{class:"w"},list));
+  upd();clearInterval(tick);
+  const t=()=>{const r=Math.max(0,Math.round((s.end-Date.now())/1000));tm.textContent=mmss(r);tm.className=r<300?"lo":"";if(r<=0){clearInterval(tick);submit(s,"timeout")}};t();tick=setInterval(t,1000)
+}
+function submit(s,reason){
+  if(s.done)return;clearInterval(tick);
+  const by={8:0,9:0,11:0};let k=0;
+  s.ex.forEach((e,n)=>{if(s.ans[n]===Q[e.i][4]){k++;by[Q[e.i][0]]++}});
+  const now=Date.now();
+  s.done={n:s.name,c:s.cls,s:Math.round(k/s.ex.length*1000)/100,k,b:[by[8],by[9],by[11]],d:Math.min(Math.round((now-s.start)/1000),CFG.MINUTES*60),t:new Date(now).toISOString(),r:reason,sent:false};
+  ss(K,s);result(s)
+}
+function result(s){
+  const r=s.done,code=enc(r),st=h("div",{class:"mut"},"");
+  const send=async()=>{if(!CFG.SHEET_URL){st.textContent="Hãy gửi mã kết quả bên dưới cho giáo viên.";return}
+    st.textContent="Đang gửi kết quả cho giáo viên...";
+    try{await fetch(CFG.SHEET_URL,{method:"POST",mode:"no-cors",body:JSON.stringify(r)});r.sent=true;ss(K,s);st.textContent="Đã gửi kết quả cho giáo viên."}
+    catch(e){st.textContent="Chưa gửi được (kiểm tra mạng). Bấm 'Gửi lại' hoặc gửi mã kết quả cho giáo viên."}};
+  put(h("div",{class:"card",style:"text-align:center"},h("div",{class:"mut"},r.n+(r.c?" · "+r.c:"")),h("div",{class:"big"},String(r.s).replace(".",",")+" / 10"),
+    h("div",{},"Đúng "+r.k+"/"+s.ex.length+" câu · Thời gian làm bài "+mmss(r.d)+(r.r=="timeout"?" (hết giờ, bài tự nộp)":"")),
+    h("p",{class:"mut"},"Bài 8: "+r.b[0]+" đúng · Bài 9: "+r.b[1]+" đúng · Bài 11: "+r.b[2]+" đúng")),
+    h("div",{class:"card"},st,h("button",{class:"s",onclick:send},"Gửi lại"),h("p",{class:"mut"},"Mã kết quả (dự phòng, gửi cho giáo viên nếu cần):"),h("code",{},code),
+      h("button",{class:"s",style:"margin-top:8px",onclick:()=>{navigator.clipboard&&navigator.clipboard.writeText(code)}},"Sao chép mã")));
+  if(!r.sent)send()
+}
 
-        @keyframes gradientBG {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
+/* ====== GIÁO VIÊN ====== */
+function teacher(){
+  const pw=h("input",{type:"password",placeholder:"Mật khẩu"}),er=h("div",{style:"color:var(--warn)"});
+  put(h("div",{class:"card"},h("h1",{},"Trang giáo viên"),pw,er,h("button",{onclick:()=>{pw.value===CFG.TEACHER_PW?tview():er.textContent="Sai mật khẩu."}},"Đăng nhập")))
+}
+function tview(){
+  let rows=sg(TK)||[];const ta=h("textarea",{rows:4,placeholder:"Dán mã kết quả của học sinh (mỗi mã một dòng)"}),msg=h("div",{class:"mut"}),tb=h("div",{class:"sc"});
+  const draw=()=>{const t=h("table",{},h("tr",{},["STT","Họ tên","Lớp","Điểm","Số câu đúng","Thời gian","Giờ nộp"].map(x=>h("th",{},x))));
+    rows.forEach((r,i)=>t.append(h("tr",{},[i+1,r.n,r.c,r.s,r.k,mmss(r.d),new Date(r.t).toLocaleString("vi-VN")].map(x=>h("td",{},String(x))))));tb.replaceChildren(t)};
+  const add=()=>{let ok=0,bad=0;ta.value.split(/\s+/).filter(Boolean).forEach(c=>{const r=dec(c);if(!r){bad++;return}if(!rows.some(x=>x.n==r.n&&x.t==r.t)){rows.push(r);ok++}});
+    rows.sort((a,b)=>(a.c+a.n).localeCompare(b.c+b.n,"vi"));ss(TK,rows);ta.value="";msg.textContent="Đã thêm "+ok+" kết quả"+(bad?", "+bad+" mã không hợp lệ.":".");draw()};
+  const xl=()=>{const d=rows.map((r,i)=>({"STT":i+1,"Họ và tên":r.n,"Lớp":r.c,"Điểm":r.s,"Số câu đúng":r.k,"Đúng Bài 8":r.b[0],"Đúng Bài 9":r.b[1],"Đúng Bài 11":r.b[2],"Thời gian làm bài":mmss(r.d),"Giờ nộp":new Date(r.t).toLocaleString("vi-VN"),"Hình thức nộp":r.r=="timeout"?"Hết giờ":"Tự nộp"}));
+    if(window.XLSX){const ws=XLSX.utils.json_to_sheet(d),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Điểm");XLSX.writeFile(wb,"diem_cong_nghe_11.xlsx")}
+    else{const k=Object.keys(d[0]||{});const csv="\ufeff"+[k.join(",")].concat(d.map(o=>k.map(x=>'"'+String(o[x]).replace(/"/g,'""')+'"').join(","))).join("\n");const a=h("a",{href:URL.createObjectURL(new Blob([csv],{type:"text/csv"})),download:"diem_cong_nghe_11.csv"});a.click()}};
+  put(h("div",{class:"card"},h("h1",{},"Kết quả học sinh"),h("p",{class:"mut"},"Nếu đã nối Google Sheet thì tải Excel trực tiếp từ Sheet (Tệp > Tải xuống > .xlsx). Ô dưới dùng khi học sinh gửi mã kết quả."),ta,h("button",{onclick:add},"Thêm kết quả")," ",
+    h("button",{class:"s",onclick:()=>rows.length?xl():alert("Chưa có dữ liệu.")},"Tải file Excel")," ",h("button",{class:"s",onclick:()=>{if(confirm("Xóa toàn bộ kết quả trên máy này?")){rows=[];ss(TK,rows);draw()}}},"Xóa hết"),msg),h("div",{class:"card"},tb));draw()
+}
 
-        /* Lớp phủ Sứ mệnh */
-        #mission-overlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.85);
-            backdrop-filter: blur(15px);
-            display: flex; flex-direction: column; justify-content: center;
-            align-items: center; z-index: 1000; text-align: center;
-            padding: 40px; box-sizing: border-box; transition: 0.8s all ease;
-        }
-
-        #mission-overlay h1 { 
-            font-size: 3rem; letter-spacing: 5px; margin-bottom: 30px;
-            background: linear-gradient(to right, #58D68D, #4A90E2);
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-        }
-
-        .mission-card {
-            background: var(--glass); border: 1px solid var(--glass-border);
-            padding: 25px; border-radius: 20px; max-width: 600px;
-            margin-bottom: 20px; backdrop-filter: blur(5px);
-        }
-
-        /* Lưới 3x3 */
-        .grid-container {
-            display: grid; grid-template-columns: repeat(3, 1fr);
-            grid-template-rows: repeat(3, 1fr);
-            height: 100vh; width: 100vw; gap: 20px; padding: 30px;
-            box-sizing: border-box; transition: 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        .grid-item {
-            background: var(--glass);
-            border: 1px solid var(--glass-border);
-            border-radius: 24px;
-            display: flex; align-items: center; justify-content: center;
-            position: relative; overflow: hidden;
-            transition: all 0.4s ease;
-            backdrop-filter: blur(10px);
-        }
-
-        .grid-item::before {
-            content: ""; position: absolute; top: 0; left: -100%;
-            width: 100%; height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
-            transition: 0.5s;
-        }
-
-        .grid-item:hover::before { left: 100%; }
-
-        .grid-item:hover {
-            transform: translateY(-10px) scale(1.03);
-            background: rgba(255, 255, 255, 0.15);
-            box-shadow: 0 20px 40px rgba(0,0,0,0.4), inset 0 0 20px var(--item-color);
-            border: 1px solid var(--item-color);
-        }
-
-        .task-text {
-            background: transparent; border: none; color: #fff;
-            font-weight: 500; font-size: 1.2rem; text-align: center;
-            width: 80%; outline: none; cursor: pointer;
-            z-index: 2;
-        }
-
-        #back-btn {
-            position: fixed; top: 30px; left: 30px;
-            padding: 12px 25px; background: var(--glass);
-            color: white; border: 1px solid var(--glass-border);
-            border-radius: 15px; cursor: pointer; display: none;
-            z-index: 100; backdrop-filter: blur(10px);
-            font-weight: bold; transition: 0.3s;
-        }
-
-        #back-btn:hover { background: white; color: black; }
-
-        button.start-btn {
-            padding: 15px 40px; background: white; color: black;
-            border: none; border-radius: 50px; font-weight: bold;
-            cursor: pointer; font-size: 1rem; transition: 0.3s;
-            margin-top: 20px;
-        }
-        button.start-btn:hover { transform: scale(1.1); box-shadow: 0 0 20px #58D68D; }
-    </style>
-</head>
-<body>
-
-    <div id="mission-overlay">
-        <h1>BẢN ĐỒ TÂM TRÍ</h1>
-        <div class="mission-card">
-            <p><strong>Nhận diện:</strong> Ánh sáng dẫn dắt sự tự điều chỉnh.</p>
-            <p><strong>Cân bằng:</strong> Điểm tựa cho tâm thế vững vàng.</p>
-            <p><strong>Tập trung:</strong> Sức mạnh của sự tĩnh tại.</p>
-        </div>
-        <button class="start-btn" onclick="closeMission()">KÍCH HOẠT TÂM TRÍ</button>
-    </div>
-
-    <button id="back-btn" onclick="resetGrid()">← TỔNG QUAN</button>
-    <div class="grid-container" id="mainGrid"></div>
-
-    <script>
-        const colors = ['#4A90E2', '#58D68D', '#F4D03F', '#EB984E', '#EC7063', '#A569BD', '#5D6D7E', '#45B39D', '#DC7633'];
-
-        const data = [
-            { title: "CÔNG VIỆC", tasks: ["Kỹ năng chuyên môn", "Kết nối mạng lưới", "Dự án trọng tâm", "Đề xuất sáng kiến", "Quản lý thời gian", "Báo cáo & Đánh giá", "Cập nhật hồ sơ", "Hỗ trợ đồng nghiệp", "Sắp xếp gọn gàng"] },
-            { title: "SỨC KHỎE", tasks: ["Vận động 30 phút", "Ăn đủ rau xanh", "Uống 2L nước", "Ngủ đủ 8 tiếng", "Khám định kỳ", "10 phút thiền", "Theo dõi chỉ số", "Rời xa điện thoại", "Vệ sinh môi trường"] },
-            { title: "TÀI CHÍNH", tasks: ["Theo dõi thu nhập", "Ghi chép chi tiêu", "Trích quỹ tiết kiệm", "Tìm hiểu đầu tư", "Lên kế hoạch trả nợ", "Thanh toán hóa đơn", "Lập danh sách mua sắm", "Đọc sách tài chính", "Mục tiêu tài chính lớn"] },
-            { title: "HỌC TẬP", tasks: ["Đọc 10 trang sách", "Học ngoại ngữ mới", "Xem video khóa học", "Viết nhật ký", "Nghe Podcast tư duy", "Luyện kỹ năng mềm", "Ghi lại ý tưởng", "Tìm người cố vấn", "Thực hành thực tế"] },
-            { title: "GIA ĐÌNH", tasks: ["Hỏi thăm bố mẹ", "Thời gian chất lượng", "Hỗ trợ việc nhà", "Lên kế hoạch kỷ niệm", "Chia sẻ kinh nghiệm", "Thảo luận tài chính", "Sửa chữa vật dụng", "Lắng nghe tâm sự", "Gắn kết sở thích"] },
-            { title: "BẠN BÈ", tasks: ["Hỏi thăm bạn cũ", "Tham gia CLB mới", "Hẹn gặp cà phê", "Xây dựng uy tín", "Lọc mối quan hệ", "Hoạt động thiện nguyện", "Kết nối bạn bè", "Món quà bất ngờ", "Học từ người giỏi"] },
-            { title: "GIẢI TRÍ", tasks: ["Thử món ăn mới", "Chơi nhạc cụ/Vẽ", "Chơi môn thể thao", "Xem phim yêu thích", "Du lịch cuối tuần", "Chăm sóc bộ sưu tập", "Chơi game trí tuệ", "Làm đồ thủ công", "Đi tham quan bảo tàng"] },
-            { title: "DỰ ÁN RIÊNG", tasks: ["Nghiên cứu thị trường", "Lập lộ trình cụ thể", "Xây dựng nền tảng", "Thử nghiệm (MVP)", "Quản lý vốn", "Kế hoạch Marketing", "Tìm kiếm đối tác", "Kỷ luật 1 giờ/ngày", "Đo lường tiến độ"] },
-            { title: "ƯỚC MƠ", tasks: ["Ghi lòng biết ơn", "Xác định mục đích", "Lập Vision Board", "Vượt qua nỗi sợ", "Tìm sự bình an", "Chia sẻ & Cho đi", "Học cách tha thứ", "Đọc triết học", "Cam kết bản thân"] }
-        ];
-
-        function closeMission() {
-            const overlay = document.getElementById('mission-overlay');
-            overlay.style.opacity = '0';
-            overlay.style.transform = 'scale(1.2)';
-            setTimeout(() => overlay.style.display = 'none', 800);
-        }
-
-        const mainGrid = document.getElementById('mainGrid');
-        const backBtn = document.getElementById('back-btn');
-
-        function createInitialGrid() {
-            mainGrid.innerHTML = '';
-            backBtn.style.display = 'none';
-            data.forEach((item, index) => {
-                const div = document.createElement('div');
-                div.className = 'grid-item';
-                div.style.setProperty('--item-color', colors[index]);
-                const savedTitle = localStorage.getItem(`cat-${index}`) || item.title;
-                div.innerHTML = `<div contenteditable="true" class="task-text" onblur="saveData('cat-${index}', this.innerText)" onclick="event.stopPropagation()">${savedTitle}</div>`;
-                div.onclick = () => zoomIntoColor(index);
-                mainGrid.appendChild(div);
-            });
-        }
-
-        function zoomIntoColor(catIndex) {
-            mainGrid.style.transform = 'scale(0.9)';
-            mainGrid.style.opacity = '0';
-            
-            setTimeout(() => {
-                mainGrid.innerHTML = '';
-                backBtn.style.display = 'block';
-                const category = data[catIndex];
-                for (let i = 0; i < 9; i++) {
-                    const subDiv = document.createElement('div');
-                    subDiv.className = 'grid-item';
-                    subDiv.style.setProperty('--item-color', colors[catIndex]);
-                    const storageKey = `task-${catIndex}-${i}`;
-                    const savedTask = localStorage.getItem(storageKey) || category.tasks[i];
-                    subDiv.innerHTML = `<div contenteditable="true" class="task-text" onblur="saveData('${storageKey}', this.innerText)">${savedTask}</div>`;
-                    mainGrid.appendChild(subDiv);
-                }
-                mainGrid.style.transform = 'scale(1)';
-                mainGrid.style.opacity = '1';
-            }, 300);
-        }
-
-        function saveData(key, value) { localStorage.setItem(key, value); }
-        function resetGrid() { 
-            mainGrid.style.transform = 'scale(1.1)';
-            mainGrid.style.opacity = '0';
-            setTimeout(() => {
-                createInitialGrid();
-                mainGrid.style.transform = 'scale(1)';
-                mainGrid.style.opacity = '1';
-            }, 300);
-        }
-        createInitialGrid();
-    </script>
-</body>
-</html>
+/* ====== KHỞI ĐỘNG ====== */
+window.addEventListener("beforeunload",e=>{const s=sg(K);if(s&&!s.done&&!location.hash){e.preventDefault();e.returnValue=""}});
+if(location.hash=="#giaovien")teacher();
+else{const s=sg(K);if(!s)login();else if(s.done)result(s);else exam(s)}
+</script></body></html>
